@@ -85,6 +85,21 @@ def list_items(db,category,keyword,sort,page,size,market=RETAIL,track=ENSEMBLE):
     return Page(items=result[(page-1)*size:page*size],page=page,size=size,total=len(result))
 
 
+def summaries(db,item_ids,market=RETAIL,track=ENSEMBLE):
+    """주어진 품목들의 목록 행(찜·최근 본 품목용). item_ids 순서를 지키고, 시세 목록에 없는 품목은 뺀다."""
+    as_of=today()
+    found=repo.items(db,item_ids,market)
+    rows=[found[i] for i in item_ids if i in found and found[i][0].is_price_listed]
+    prices,previous,runs,forecasts=repo.overview_rows(db,[s for _,s in rows],as_of,track)
+    names=repo.aliases(db,[item.id for item,_ in rows])
+    result=[summary(item,s,prices.get(s.id),previous.get(s.id),runs.get(s.id),forecasts.get(s.id),as_of,names.get(item.id,()))
+            for item,s in rows]
+    signals=list_indicators(db,[s for _,s in rows],as_of)
+    for row in result:
+        row.indicators=signals.get(row.series_id)
+    return result
+
+
 def forecast_result(db,item_id,series,as_of,run,points,track=ENSEMBLE):
     attempt=db.scalar(select(PriceModelRun).where(PriceModelRun.series_id==series.id,PriceModelRun.model_track==track,
         PriceModelRun.base_date<=as_of).order_by(PriceModelRun.base_date.desc(),PriceModelRun.id.desc()).limit(1))

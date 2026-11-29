@@ -54,3 +54,11 @@ DB_TIMEZONE = 'Asia/Seoul'
 # 넘치면 접속 자체가 실패하므로 넘침(max_overflow) 없이 고정 크기로 두고, 몰린 요청은 풀에서 기다리게 한다.
 DB_POOL_SIZE = 5
 DB_POOL_TIMEOUT_SECONDS = 30
+
+# 회원 기능
+SESSION_DAYS = 14  # 로그인 유지 기간. 지나면 다시 로그인
+RECENT_ITEM_LIMIT = 20  # 사용자마다 최근 본 품목을 이만큼만 남긴다
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 128
+NICKNAME_MIN_LENGTH = 2
+NICKNAME_MAX_LENGTH = 20  # users.nickname VARCHAR(20)
